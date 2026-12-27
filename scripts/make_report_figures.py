@@ -164,13 +164,6 @@ def plot_topk_qa(stats):
     ax.set_ylim(80, 103)
     ax.grid(alpha=0.3)
     ax.set_title("Answer / refusal rates")
-    ax.annotate(
-        "U03 wrongly answered",
-        xy=(xs[1], refusal_rate[1]),
-        xytext=(xs[1] - 0.15, 81.5),
-        fontsize=8,
-        arrowprops=dict(arrowstyle="->", linewidth=0.8),
-    )
     ax.legend(fontsize=8, frameon=False, loc="lower left")
 
     ax = axes[1]
