@@ -8,7 +8,7 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
-SLIDES_DIR = ROOT / "data" / "raw" / "Python scientific computing" / "slides"
+SLIDES_DIR = ROOT / "data" / "raw" / "Python scientific computing" / "slides" # 初期仅处理该目录下的 12 份 slides PDF
 OUT_PATH = ROOT / "data" / "processed" / "slides_pages.jsonl"
 
 TITLE_MIN_SIZE = 13.0
@@ -31,9 +31,18 @@ def lesson_sort_key(path: Path) -> int:
 
 
 def extract_page(page):
+    """
+    读取版面
+
+    Args:
+        page
+
+    Returns:
+        raw_title, body_text, full_text
+    """
     raw_lines = []
     for block in page.get_text("dict")["blocks"]:
-        if block.get("type") != 0:
+        if block.get("type") != 0: # 0 为文字块,跳过图片块
             continue
         for line in block.get("lines", []):
             spans = line.get("spans", [])
@@ -54,6 +63,8 @@ def extract_page(page):
                 }
             )
 
+    # 过滤页脚和装饰文字
+    # 位于底部 7% 且字号不超过 7.5pt 的行被当成页脚
     height = page.rect.height
     kept = [
         line
@@ -64,6 +75,11 @@ def extract_page(page):
         )
     ]
 
+    # 识别幻灯片标题 raw_title
+    # 满足
+    # 1. 行位于页面上方（`y0 < 60`）；
+    # 2. 这一行的最大字号 ≥ 13pt；
+    # 3. 文本中至少有一个字母、数字或汉字，排除只有 `•••` 的大字号装饰行。
     title_index = None
     raw_title = ""
     for index, line in enumerate(kept):
@@ -87,6 +103,13 @@ def extract_page(page):
 def main():
     pdfs = sorted(SLIDES_DIR.glob("*.pdf"), key=lesson_sort_key)
 
+    # 清洗后页面被分为：
+    # content 有正文的内容页
+    # cover 每份 PDF 第 1 页
+    # outline 标题为“提要”的重复目录
+    # end 只有 `The End!` 的结束页
+    # visual_only 去掉标题和页脚后没有正文的纯图示页
+    # 仅 content 需要建立索引
     records = []
     stats = {"cover": 0, "outline": 0, "end": 0, "visual_only": 0, "content": 0}
     inherited_pages = []
@@ -122,6 +145,7 @@ def main():
                     title_source = "detected"
                     last_content_title = raw_title
                 else:
+                    # 无标题 content 页继承上一页 content 标题
                     slide_title = last_content_title
                     title_source = "inherited"
                     inherited_pages.append(f"{path.name} p{page_no}")

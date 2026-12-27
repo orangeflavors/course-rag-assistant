@@ -21,6 +21,15 @@ def load_pages():
 
 
 def build_fixed_chunks(pages):
+    """
+    固定长度切块
+
+    Args:
+        pages
+
+    Returns:
+        fixed_chunks
+    """
     by_doc = defaultdict(list)
     for page in pages:
         if page["indexable"]:
@@ -31,14 +40,14 @@ def build_fixed_chunks(pages):
         doc_pages.sort(key=lambda p: p["page"])
         lesson_title = doc_pages[0]["lesson_title"]
 
-        # 第一段是课程标题；后面每页是“幻灯片标题 + 正文”
+        # 先放课程标题 `lesson_title`,再依次放入每一页的幻灯片标题 + 正文 `slide_title + "\n" + text`
         pieces = [(lesson_title, None)]
         pieces.extend(
             (page["slide_title"] + "\n" + page["text"], page["page"])
             for page in doc_pages
         )
 
-        # 把每段在拼接后 stream 中的起止位置记下来，之后才能还原页码
+        # `marks` 里记录每一页的文本在整条 `stream` 中的起止字符位置之后才能还原页码
         parts = []
         marks = []
         cursor = 0
@@ -52,13 +61,14 @@ def build_fixed_chunks(pages):
                 marks.append((start, cursor, page_no))
         stream = "\n\n".join(parts)
 
+        # 滑动窗口 MAX_CHARS = 400,OVERLAP = 60,窗口每次前进 340 字符
+        # 每个窗口 stream[start:end] 两端 strip(),并同步修正真实起止位置
         windows = []
         start = 0
         while start < len(stream):
             end = min(start + MAX_CHARS, len(stream))
             raw = stream[start:end]
 
-            # 去掉窗口两端的空白，同时修正窗口在 stream 中的真实范围
             real_start = start + len(raw) - len(raw.lstrip())
             real_end = start + len(raw.rstrip())
             if real_end > real_start:
@@ -71,6 +81,7 @@ def build_fixed_chunks(pages):
         by_page = {page["page"]: page for page in doc_pages}
 
         for index, (start, end, text) in enumerate(windows, start=1):
+            # 窗口和某页的区间有交集（mark_start < end and mark_end > start），该页的页码就进入 pages_in_chunk
             pages_in_chunk = sorted(
                 page_no
                 for mark_start, mark_end, page_no in marks
@@ -105,11 +116,21 @@ def build_fixed_chunks(pages):
 
 
 def build_heading_chunks(pages):
+    """
+    标题感知切块
+
+    Arg:
+        pages
+
+    Return:
+        heading_chunks
+    """
     chunks = []
     for page in pages:
         if not page["indexable"]:
             continue
 
+        # 每个可索引内容页生成一个块
         text = (
             page["lesson_title"]
             + "\n"

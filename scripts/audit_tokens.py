@@ -6,6 +6,7 @@ from pathlib import Path
 
 from sentence_transformers import SentenceTransformer
 
+# 加载 BAAI/bge-small-zh-v1.5 用它的 tokenizer 对两套 chunks 编码
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = "BAAI/bge-small-zh-v1.5"
 CHUNK_FILES = {
@@ -28,12 +29,14 @@ def percentile(sorted_values, fraction):
 
 
 def main():
+    # 检查 tokens
+    # 超过长度的输入会被模型截断,导致丢失尾块证据
     model = SentenceTransformer(MODEL_NAME, device="cpu")
     tokenizer = model.tokenizer
     max_tokens = model.max_seq_length
 
     print("模型：", MODEL_NAME)
-    print("向量维度：", model.get_sentence_embedding_dimension())
+    print("向量维度：", model.get_embedding_dimension())
     print("max_seq_length：", max_tokens)
     print("默认 prompt：", getattr(model, "default_prompt_name", None))
     print("模型 prompts：", getattr(model, "prompts", None))

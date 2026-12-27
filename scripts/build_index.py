@@ -11,6 +11,8 @@ from sentence_transformers import SentenceTransformer
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = "BAAI/bge-small-zh-v1.5"
+
+# 文档编码时不加 QUERY_INSTRUCTION 而是作为交给 tokenizer 的普通文本一起参与 Transformer 计算,在查询时添加该前缀
 QUERY_INSTRUCTION = "为这个句子生成表示以用于检索相关文章："
 
 INDEX_DIR = ROOT / "data" / "index"
@@ -26,6 +28,7 @@ def load_chunks(path: Path):
 
 
 def main():
+    # 编码、归一化、建库
     INDEX_DIR.mkdir(parents=True, exist_ok=True)
 
     model = SentenceTransformer(MODEL_NAME, device="cpu")
@@ -33,6 +36,7 @@ def main():
     print("向量维度：", model.get_embedding_dimension())
     print("max_seq_length：", model.max_seq_length)
 
+    # 初始化 manifest 清单
     manifest = {
         "model": MODEL_NAME,
         "embedding_dim": int(model.get_embedding_dimension()),
@@ -51,7 +55,14 @@ def main():
         chunks = load_chunks(chunks_path)
         texts = [chunk["text"] for chunk in chunks]
 
+        # 把文本编码成向量
         print(f"\n[{name}] 编码 {len(texts)} 个块 ...")
+        # 模型进行 tokenizer 分词
+        # token embedding + position embedding
+        # 4 层 Transformer 自注意力
+        # 取 [CLS] 向量
+        # L2 归一化
+        # 返回 (N, 512) 的向量矩阵
         vectors = model.encode(
             texts,
             batch_size=32,
@@ -70,19 +81,23 @@ def main():
             f"范数 min={norms.min():.6f}  max={norms.max():.6f}"
         )
 
+        # 建立 FAISS 索引并保存
+        # 不做近似压缩,不训练聚类中心
         index = faiss.IndexFlatIP(vectors.shape[1])
         index.add(vectors)
 
-        index_path = INDEX_DIR / f"faiss_{name}.index"
-        vectors_path = INDEX_DIR / f"embeddings_{name}.npy"
+        index_path = INDEX_DIR / f"faiss_{name}.index" # FAISS 的原生索引文件,在线检索用
+        vectors_path = INDEX_DIR / f"embeddings_{name}.npy" # 向量矩阵备份,分析或重新构建索引时用
         faiss.write_index(index, str(index_path))
         np.save(vectors_path, vectors)
 
+        # 读回索引做自检
         check = faiss.read_index(str(index_path))
-        assert check.ntotal == len(chunks)
-        assert check.d == vectors.shape[1]
+        assert check.ntotal == len(chunks) # 索引向量数量必须等于块数
+        assert check.d == vectors.shape[1] # 索引维度必须等于模型维度
         print(f"  索引已保存：{index_path}（ntotal={check.ntotal}，d={check.d}）")
 
+        # 集合信息写入 manifest
         manifest["collections"][name] = {
             "chunks_file": chunks_path.relative_to(ROOT).as_posix(),
             "index_file": index_path.relative_to(ROOT).as_posix(),
@@ -92,6 +107,7 @@ def main():
         }
         chunk_sets[name] = chunks
 
+    # 写入 manifest 文件
     manifest_path = INDEX_DIR / "embedding_manifest.json"
     manifest_path.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",

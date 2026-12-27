@@ -1,6 +1,6 @@
 # 本地课程知识库 RAG
 
-基于《Python 科学计算》课程 slides 的检索增强问答助手：PyMuPDF 解析 PDF，切块后用 FAISS 向量检索或 BM25 检索，再让 LLM 只依据检索片段回答、标注引用；证据不足时回答“文档中没有足够信息”。界面使用 Streamlit。
+本项目是一个面向课程 slides PDF 的经典/朴素 RAG 原型：PDF 清洗、规则切块、BGE+FAISS 向量检索与 BM25 关键词检索二选一、top-k 直接拼接、LLM 受约束生成与引用编号校验；当前默认 BM25+heading+top-5，尚未实现 rerank、混合检索、多格式解析与 OCR。
 
 ## 当前配置
 
