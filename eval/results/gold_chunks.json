@@ -1,0 +1,533 @@
+{
+  "fixed": {
+    "Q01": [
+      [
+        "fixed-slides-0-0002"
+      ],
+      [
+        "fixed-slides-0-0002"
+      ]
+    ],
+    "Q02": [
+      [
+        "fixed-slides-0-0004"
+      ]
+    ],
+    "Q03": [
+      [
+        "fixed-slides-1-0012"
+      ]
+    ],
+    "Q04": [
+      [
+        "fixed-slides-1-0014"
+      ],
+      [
+        "fixed-slides-1-0015"
+      ]
+    ],
+    "Q05": [
+      [
+        "fixed-slides-2-0002"
+      ]
+    ],
+    "Q06": [
+      [
+        "fixed-slides-2-0065"
+      ]
+    ],
+    "Q07": [
+      [
+        "fixed-slides-2-0066"
+      ],
+      [
+        "fixed-slides-2-0067"
+      ],
+      [
+        "fixed-slides-2-0067"
+      ],
+      [
+        "fixed-slides-2-0067"
+      ]
+    ],
+    "Q08": [
+      [
+        "fixed-slides-2-0069"
+      ],
+      [
+        "fixed-slides-2-0069"
+      ],
+      [
+        "fixed-slides-2-0069"
+      ]
+    ],
+    "Q09": [
+      [
+        "fixed-slides-3-0066"
+      ],
+      [
+        "fixed-slides-3-0066"
+      ],
+      [
+        "fixed-slides-3-0066"
+      ]
+    ],
+    "Q10": [
+      [
+        "fixed-slides-3-0033"
+      ],
+      [
+        "fixed-slides-3-0031"
+      ]
+    ],
+    "Q11": [
+      [
+        "fixed-slides-3-0047"
+      ]
+    ],
+    "Q12": [
+      [
+        "fixed-slides-3-0040"
+      ],
+      [
+        "fixed-slides-3-0041"
+      ],
+      [
+        "fixed-slides-3-0041"
+      ]
+    ],
+    "Q13": [
+      [
+        "fixed-slides-4-0001"
+      ],
+      [
+        "fixed-slides-4-0001"
+      ]
+    ],
+    "Q14": [
+      [
+        "fixed-slides-4-0036"
+      ],
+      [
+        "fixed-slides-4-0036"
+      ],
+      [
+        "fixed-slides-4-0036"
+      ]
+    ],
+    "Q15": [
+      [
+        "fixed-slides-4-0049"
+      ],
+      [
+        "fixed-slides-4-0049"
+      ],
+      [
+        "fixed-slides-4-0049",
+        "fixed-slides-4-0050"
+      ]
+    ],
+    "Q16": [
+      [
+        "fixed-slides-5-0004"
+      ],
+      [
+        "fixed-slides-5-0004"
+      ]
+    ],
+    "Q17": [
+      [
+        "fixed-slides-5-0013"
+      ],
+      [
+        "fixed-slides-5-0015"
+      ]
+    ],
+    "Q18": [
+      [
+        "fixed-slides-6-0010"
+      ],
+      [
+        "fixed-slides-6-0010",
+        "fixed-slides-6-0011"
+      ],
+      [
+        "fixed-slides-6-0011"
+      ]
+    ],
+    "Q19": [
+      [
+        "fixed-slides-6-0007",
+        "fixed-slides-6-0008"
+      ],
+      [
+        "fixed-slides-6-0008"
+      ],
+      [
+        "fixed-slides-6-0008"
+      ]
+    ],
+    "Q20": [
+      [
+        "fixed-slides-7-0004"
+      ],
+      [
+        "fixed-slides-7-0004"
+      ]
+    ],
+    "Q21": [
+      [
+        "fixed-slides-7-0044"
+      ],
+      [
+        "fixed-slides-7-0044"
+      ],
+      [
+        "fixed-slides-7-0044"
+      ]
+    ],
+    "Q22": [
+      [
+        "fixed-slides-7-0026"
+      ],
+      [
+        "fixed-slides-7-0026"
+      ],
+      [
+        "fixed-slides-7-0026"
+      ],
+      [
+        "fixed-slides-7-0025",
+        "fixed-slides-7-0026"
+      ]
+    ],
+    "Q23": [
+      [
+        "fixed-slides-8-0005"
+      ],
+      [
+        "fixed-slides-8-0005"
+      ]
+    ],
+    "Q24": [
+      [
+        "fixed-slides-8-0042"
+      ],
+      [
+        "fixed-slides-8-0042",
+        "fixed-slides-8-0043"
+      ],
+      [
+        "fixed-slides-8-0043"
+      ]
+    ],
+    "Q25": [
+      [
+        "fixed-slides-9-0007"
+      ],
+      [
+        "fixed-slides-9-0007"
+      ]
+    ],
+    "Q26": [
+      [
+        "fixed-slides-9-0005"
+      ],
+      [
+        "fixed-slides-9-0005"
+      ]
+    ],
+    "Q27": [
+      [
+        "fixed-slides-10-0002"
+      ],
+      [
+        "fixed-slides-10-0001"
+      ]
+    ],
+    "Q28": [
+      [
+        "fixed-slides-10-0018"
+      ]
+    ],
+    "Q29": [
+      [
+        "fixed-slides-12-0034"
+      ],
+      [
+        "fixed-slides-12-0034"
+      ]
+    ],
+    "Q30": [
+      [
+        "fixed-slides-12-0003"
+      ],
+      [
+        "fixed-slides-12-0003"
+      ]
+    ]
+  },
+  "heading": {
+    "Q01": [
+      [
+        "heading-slides-0-p007"
+      ],
+      [
+        "heading-slides-0-p007"
+      ]
+    ],
+    "Q02": [
+      [
+        "heading-slides-0-p010"
+      ]
+    ],
+    "Q03": [
+      [
+        "heading-slides-1-p017"
+      ]
+    ],
+    "Q04": [
+      [
+        "heading-slides-1-p021"
+      ],
+      [
+        "heading-slides-1-p021"
+      ]
+    ],
+    "Q05": [
+      [
+        "heading-slides-2-p005"
+      ]
+    ],
+    "Q06": [
+      [
+        "heading-slides-2-p076"
+      ]
+    ],
+    "Q07": [
+      [
+        "heading-slides-2-p078"
+      ],
+      [
+        "heading-slides-2-p078"
+      ],
+      [
+        "heading-slides-2-p078"
+      ],
+      [
+        "heading-slides-2-p078"
+      ]
+    ],
+    "Q08": [
+      [
+        "heading-slides-2-p079"
+      ],
+      [
+        "heading-slides-2-p079"
+      ],
+      [
+        "heading-slides-2-p079"
+      ]
+    ],
+    "Q09": [
+      [
+        "heading-slides-3-p074"
+      ],
+      [
+        "heading-slides-3-p074"
+      ],
+      [
+        "heading-slides-3-p074"
+      ]
+    ],
+    "Q10": [
+      [
+        "heading-slides-3-p035"
+      ],
+      [
+        "heading-slides-3-p033"
+      ]
+    ],
+    "Q11": [
+      [
+        "heading-slides-3-p049"
+      ]
+    ],
+    "Q12": [
+      [
+        "heading-slides-3-p042"
+      ],
+      [
+        "heading-slides-3-p042"
+      ],
+      [
+        "heading-slides-3-p042"
+      ]
+    ],
+    "Q13": [
+      [
+        "heading-slides-4-p004"
+      ],
+      [
+        "heading-slides-4-p004"
+      ]
+    ],
+    "Q14": [
+      [
+        "heading-slides-4-p037"
+      ],
+      [
+        "heading-slides-4-p037"
+      ],
+      [
+        "heading-slides-4-p037"
+      ]
+    ],
+    "Q15": [
+      [
+        "heading-slides-4-p050"
+      ],
+      [
+        "heading-slides-4-p050"
+      ],
+      [
+        "heading-slides-4-p050"
+      ]
+    ],
+    "Q16": [
+      [
+        "heading-slides-5-p007"
+      ],
+      [
+        "heading-slides-5-p007"
+      ]
+    ],
+    "Q17": [
+      [
+        "heading-slides-5-p015"
+      ],
+      [
+        "heading-slides-5-p016"
+      ]
+    ],
+    "Q18": [
+      [
+        "heading-slides-6-p014"
+      ],
+      [
+        "heading-slides-6-p014"
+      ],
+      [
+        "heading-slides-6-p014"
+      ]
+    ],
+    "Q19": [
+      [
+        "heading-slides-6-p011"
+      ],
+      [
+        "heading-slides-6-p011"
+      ],
+      [
+        "heading-slides-6-p011"
+      ]
+    ],
+    "Q20": [
+      [
+        "heading-slides-7-p007"
+      ],
+      [
+        "heading-slides-7-p007"
+      ]
+    ],
+    "Q21": [
+      [
+        "heading-slides-7-p050"
+      ],
+      [
+        "heading-slides-7-p050"
+      ],
+      [
+        "heading-slides-7-p050"
+      ]
+    ],
+    "Q22": [
+      [
+        "heading-slides-7-p031"
+      ],
+      [
+        "heading-slides-7-p031"
+      ],
+      [
+        "heading-slides-7-p031"
+      ],
+      [
+        "heading-slides-7-p031"
+      ]
+    ],
+    "Q23": [
+      [
+        "heading-slides-8-p007"
+      ],
+      [
+        "heading-slides-8-p007"
+      ]
+    ],
+    "Q24": [
+      [
+        "heading-slides-8-p044"
+      ],
+      [
+        "heading-slides-8-p044"
+      ],
+      [
+        "heading-slides-8-p044"
+      ]
+    ],
+    "Q25": [
+      [
+        "heading-slides-9-p012"
+      ],
+      [
+        "heading-slides-9-p012"
+      ]
+    ],
+    "Q26": [
+      [
+        "heading-slides-9-p009"
+      ],
+      [
+        "heading-slides-9-p009"
+      ]
+    ],
+    "Q27": [
+      [
+        "heading-slides-10-p003"
+      ],
+      [
+        "heading-slides-10-p003"
+      ]
+    ],
+    "Q28": [
+      [
+        "heading-slides-10-p027"
+      ]
+    ],
+    "Q29": [
+      [
+        "heading-slides-12-p039"
+      ],
+      [
+        "heading-slides-12-p039"
+      ]
+    ],
+    "Q30": [
+      [
+        "heading-slides-12-p006"
+      ],
+      [
+        "heading-slides-12-p007"
+      ]
+    ]
+  }
+}

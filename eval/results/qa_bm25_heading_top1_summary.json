@@ -1,0 +1,25 @@
+{
+  "method": "bm25",
+  "strategy": "heading",
+  "k": 1,
+  "num_answerable": 30,
+  "num_unanswerable": 10,
+  "answerable_status": {
+    "answered": 26,
+    "abstained": 4
+  },
+  "unanswerable_status": {
+    "abstained": 10
+  },
+  "answerable_not_answered": [
+    "Q13",
+    "Q18",
+    "Q19",
+    "Q30"
+  ],
+  "unanswerable_wrongly_answered": [],
+  "answered_citations_supported_by_gold": 26,
+  "answered_citations_total": 26,
+  "evidence_coverage_at_k": 0.8333333333333334,
+  "finish_reason_length": []
+}

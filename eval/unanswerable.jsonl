@@ -1,0 +1,10 @@
+{"qid":"U01","question":"本课程如何用 Flask 部署 Web 应用？","reason":"12 份 slides 中没有 Flask、Web 框架或部署相关内容。"}
+{"qid":"U02","question":"如何用 Git 管理本课程编程作业的修改历史，并把代码推送到 GitHub 远程仓库？","reason":"12 份 slides 没有介绍 Git、GitHub、版本控制或远程仓库；课程资源部分只说明了幻灯片、源码、参考书、作业和解答的目录位置。"}
+{"qid":"U03","question":"如何安装 pytest，并让它自动发现和运行以 test_ 开头的测试函数？","reason":"slides-3 只讲了用 assert 编写以 test_ 开头的测试函数，并泛泛提到“测试框架”；12 份 slides 没有出现 pytest 或 unittest，也没有安装方法、自动发现规则或运行测试的命令。"}
+{"qid":"U04","question":"在 Visual Studio Code 里调试 Python 程序时，如何设置断点、单步执行并查看变量的值？","reason":"slides-0 p8 仅把 Visual Studio Code 列为本地的运行环境之一，提到“调试”的地方也只是注释的作用和随机数程序的调试；12 份 slides 没有讲断点、调试器或单步执行的操作。"}
+{"qid":"U05","question":"如何用 pandas 读取 CSV 文件，并按列计算某个数值列的均值和最大值？","reason":"12 份 slides 没有出现 pandas 或 DataFrame；文件数据只讲到内置的 open/read/readline/readlines、字符串切分以及 numpy.loadtxt 读取表格，没有讲 pandas 的读写与按列统计接口。"}
+{"qid":"U06","question":"用 matplotlib 画图时，标题和坐标轴里的中文显示成方框，应该怎样设置字体来解决？","reason":"slides-5 只介绍了 plot、图例、坐标轴标签等基本绘图用法，没有讲 matplotlib 的中文字体配置（如 font.sans-serif、rcParams），也没有讲中文显示成方框的排查办法。"}
+{"qid":"U07","question":"如何用 SciPy 的 solve_ivp 求解常微分方程初值问题，并指定求解的时间区间？","reason":"slides-0 的课程内容虽列出“微分方程（组）数值解”，但提供的 12 份 slides 中没有这一讲，也没有出现 SciPy、solve_ivp 或 odeint，无法查到求解函数及时间区间的参数用法。"}
+{"qid":"U08","question":"NumPy 中形状不同的数组能直接相加吗？广播（broadcasting）的对齐规则是什么？","reason":"slides-5 讲了向量化、数组形状和切片，但 12 份 slides 中没有出现“广播”或 broadcasting，也没有说明形状不同的数组运算时各维如何对齐。"}
+{"qid":"U09","question":"try-except 语句后面还能接 finally 吗？finally 块在什么情况下执行，通常用来做什么？","reason":"slides-4 只讲了用 try-except 捕获异常以及用 raise 抛出异常，没有介绍 finally 的语义和用法；finally 仅在 slides-1 的保留字列表中作为关键字出现。"}
+{"qid":"U10","question":"如何用 venv 创建 Python 虚拟环境，并通过 requirements.txt 安装本课程需要的第三方库？","reason":"slides-0 p8 只提到从官网或 Anaconda 下载安装 Python，以及在终端用 pip install 安装库；12 份 slides 没有出现 venv、virtualenv、虚拟环境或 requirements.txt，也没有讲依赖隔离和导出依赖的命令。"}

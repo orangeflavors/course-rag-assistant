@@ -1,0 +1,39 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+.streamlit/
+.cache/
+.streamlit_home/
+.idea/
+torchinductor_intel/
+**/jieba.cache
+pip-*/
+
+# 原始课程资料有版权且体积较大，不随仓库发布。
+data/raw/*
+!data/raw/.gitkeep
+
+# 以下中间产物都可以由脚本重建，默认不提交。
+data/processed/*
+!data/processed/.gitkeep
+data/index/*
+!data/index/.gitkeep
+
+# 评测结果：提交汇总指标、检索明细与金标准映射；
+# 含完整检索上下文和模型回答的逐题日志留在本地，避免仓库膨胀和课程原文扩散。
+eval/results/*
+!eval/results/retrieval_metrics.csv
+!eval/results/retrieval_summary.json
+!eval/results/retrieval_details.jsonl
+!eval/results/gold_chunks.json
+!eval/results/qa_bm25_heading_top*_summary.json
+
+# 早期探索的原始终端输出，已被正式评测结果取代。
+docs/search_test.txt
+
+# 完整实验报告和图表只在本地保存，不随代码仓库提交。
+reports/
