@@ -12,6 +12,11 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from rag.bm25 import BM25Retriever
 from rag.generate import AnswerGenerator
+from rag.hybrid import (
+    DEFAULT_RECALL_K,
+    DEFAULT_RERANK_K,
+    HybridRerankRetriever,
+)
 from rag.retrieval import VectorRetriever
 
 st.set_page_config(
@@ -35,8 +40,20 @@ def get_heading_vector_retriever():
     return VectorRetriever("heading")
 
 
+@st.cache_resource(show_spinner="正在加载多路召回与 rerank 模型…")
+def get_hybrid_retriever():
+    return HybridRerankRetriever(
+        "heading",
+        vector_retriever=get_heading_vector_retriever(),
+    )
+
+
 @st.cache_resource(show_spinner="正在准备检索器…")
 def get_retriever(method: str, strategy: str):
+    if method == "hybrid":
+        if strategy != "heading":
+            raise ValueError("多路召回 + rerank 目前仅支持 heading 切块")
+        return get_hybrid_retriever()
     if method == "bm25":
         return BM25Retriever(strategy)
     if strategy == "heading":
@@ -102,6 +119,14 @@ def render_assistant(message: dict):
                 )
                 with st.expander(label):
                     st.caption(f"chunk_id：{context['chunk_id']}")
+                    if "rerank_score" in context:
+                        sources = ", ".join(
+                            context.get("recall_sources", [])
+                        )
+                        st.caption(
+                            f"rerank 分数：{context['rerank_score']:.4f}；"
+                            f"召回路径：{sources or '?'}"
+                        )
                     st.text(context["text"])
 
         st.caption(
@@ -125,24 +150,43 @@ def main():
 
         method_label = st.selectbox(
             "检索方式",
-            ["BM25（关键词）", "向量检索（bge-small-zh）"],
+            [
+                "BM25（关键词）",
+                "向量检索（bge-small-zh）",
+                "多路召回 + rerank（BGE）",
+            ],
         )
-        method = "bm25" if method_label.startswith("BM25") else "vector"
+        if method_label.startswith("BM25"):
+            method = "bm25"
+        elif method_label.startswith("向量"):
+            method = "vector"
+        else:
+            method = "hybrid"
 
-        strategy_label = st.selectbox(
-            "切块策略",
-            ["按标题层级（heading，推荐）", "固定长度（fixed）"],
-        )
-        strategy = (
-            "heading" if "heading" in strategy_label else "fixed"
-        )
+        if method == "hybrid":
+            strategy = "heading"
+            st.caption("切块策略：heading（多路召回当前只使用标题块）")
+        else:
+            strategy_label = st.selectbox(
+                "切块策略",
+                ["按标题层级（heading，推荐）", "固定长度（fixed）"],
+            )
+            strategy = (
+                "heading" if "heading" in strategy_label else "fixed"
+            )
 
         top_k = st.slider(
-            "top-k 检索片段数",
+            "最终 top-k 片段数",
             min_value=1,
             max_value=10,
             value=5,
         )
+
+        if method == "hybrid":
+            st.caption(
+                f"多路召回：BM25 + 向量各 {DEFAULT_RECALL_K} 条 → "
+                f"RRF 融合最多 {DEFAULT_RERANK_K} 条 → rerank 取前 {top_k} 条"
+            )
 
         if st.button("清空对话"):
             st.session_state.messages = []

@@ -11,6 +11,12 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from rag.bm25 import BM25Retriever
 from rag.generate import AnswerGenerator
+from rag.hybrid import (
+    DEFAULT_RECALL_K,
+    DEFAULT_RERANK_K,
+    DEFAULT_RRF_K,
+    HybridRerankRetriever,
+)
 from rag.retrieval import VectorRetriever
 
 
@@ -18,16 +24,28 @@ def main():
     parser = argparse.ArgumentParser(description="课程资料问答")
     parser.add_argument("question", help="要问的问题")
     parser.add_argument(
-        "--method", choices=("bm25", "vector"), default="bm25"
+        "--method", choices=("bm25", "vector", "hybrid"), default="bm25"
     )
     parser.add_argument(
         "--strategy", choices=("heading", "fixed"), default="heading"
     )
     parser.add_argument("--k", type=int, default=5)
+    parser.add_argument("--recall-k", type=int, default=DEFAULT_RECALL_K)
+    parser.add_argument("--rerank-k", type=int, default=DEFAULT_RERANK_K)
+    parser.add_argument("--rrf-k", type=int, default=DEFAULT_RRF_K)
     parser.add_argument("--max-tokens", type=int, default=1024)
     args = parser.parse_args()
 
-    if args.method == "bm25":
+    if args.method == "hybrid":
+        if args.strategy != "heading":
+            parser.error("--method hybrid 目前只支持 --strategy heading")
+        retriever = HybridRerankRetriever(
+            "heading",
+            recall_k=args.recall_k,
+            rerank_k=args.rerank_k,
+            rrf_k=args.rrf_k,
+        )
+    elif args.method == "bm25":
         retriever = BM25Retriever(args.strategy)
     else:
         retriever = VectorRetriever(args.strategy)
@@ -36,7 +54,13 @@ def main():
     generator = AnswerGenerator(max_tokens=args.max_tokens)
     result = generator.generate(args.question, contexts)
 
-    print(f"检索方式：{args.method} + {args.strategy}，top-{args.k}")
+    if args.method == "hybrid":
+        print(
+            f"检索方式：hybrid + heading，每路召回 {args.recall_k} 条，"
+            f"RRF 后最多 {args.rerank_k} 条，rerank 后 top-{args.k}"
+        )
+    else:
+        print(f"检索方式：{args.method} + {args.strategy}，top-{args.k}")
     print(f"状态：{result['status']} | finish_reason：{result.get('finish_reason')}")
     print(f"回答：{result['answer']}")
 

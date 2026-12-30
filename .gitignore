@@ -29,8 +29,12 @@ eval/results/*
 !eval/results/retrieval_metrics.csv
 !eval/results/retrieval_summary.json
 !eval/results/retrieval_details.jsonl
+!eval/results/hybrid_retrieval_metrics.csv
+!eval/results/hybrid_retrieval_summary.json
+!eval/results/hybrid_retrieval_details.jsonl
 !eval/results/gold_chunks.json
 !eval/results/qa_bm25_heading_top*_summary.json
+!eval/results/qa_hybrid_heading_top*_summary.json
 
 # 早期探索的原始终端输出，已被正式评测结果取代。
 docs/search_test.txt
