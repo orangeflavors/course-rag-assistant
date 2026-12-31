@@ -9,8 +9,9 @@ from pathlib import Path
 import jieba
 from rank_bm25 import BM25Okapi
 
+from rag.paths import active_manifest_path
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-MANIFEST_PATH = PROJECT_ROOT / "data" / "index" / "embedding_manifest.json"
 
 jieba.setLogLevel(logging.WARNING)
 
@@ -75,7 +76,12 @@ class BM25Retriever:
             ValueError: 当指定的 collection 不存在时抛出
         """
 
-        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        manifest_path = active_manifest_path()
+        if not manifest_path.is_file():
+            raise FileNotFoundError(
+                f"找不到检索索引 manifest：{manifest_path}"
+            )
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if collection not in manifest["collections"]:
             raise ValueError(f"未知 collection：{collection}")
 
@@ -93,7 +99,11 @@ class BM25Retriever:
         # 然后将分词后的文档集合传递给 BM25Okapi,由其统计词频、文档频率、文档长度等信息,
         # 为后续计算查询与文档之间的 BM25 相关性分数做准备
         # 注意：BM25 模型在初始化时就完成了文档侧的统计,后续 search() 不需要重新处理所有文档
-        self.bm25 = BM25Okapi([tokenize(c["text"]) for c in self.chunks])
+        self.bm25 = (
+            BM25Okapi([tokenize(c["text"]) for c in self.chunks])
+            if self.chunks
+            else None
+        )
 
     def search(self, query: str, k: int = 5) -> list[dict]:
         """
@@ -117,11 +127,13 @@ class BM25Retriever:
         if k <= 0:
             raise ValueError("k 必须大于 0")
         k = min(k, len(self.chunks))
+        if k == 0:
+            return []
 
         # 对用户查询文本进行分词和预处理
         # 使用与文档块相同的 tokenize() 方法,保证查询文本与文档文本采用一致的分词和过滤规则
         query_tokens = tokenize(query)
-        if query_tokens:
+        if query_tokens and self.bm25 is not None:
             # get_scores() 会计算查询文本与文档集合中每一个文档的 BM25 分数
             # 返回的 scores 是一个一维数组或列表,其中 scores[i] 对应 self.chunks[i] 的相关性分数
             # 通常 BM25 分数越高,表示文档与查询的关键词匹配程度越高

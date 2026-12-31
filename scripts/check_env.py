@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""阶段 0 环境自检。安装依赖前也可以运行。
+r"""阶段 0 环境自检。安装依赖前也可以运行。
 
 用法：
     .\.venv\Scripts\python.exe scripts\check_env.py
@@ -15,13 +15,14 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DOC_SUFFIXES = {".pdf", ".pptx", ".md", ".txt"}
+DOC_SUFFIXES = {".pdf", ".pptx", ".docx", ".md", ".markdown"}
 
 # (pip 包名, 可接受的 import 名, 用途)
 PACKAGES = [
     ("pymupdf", ("pymupdf", "fitz"), "PDF 解析"),
     ("python-pptx", ("pptx",), "PPTX 解析"),
     ("python-docx", ("docx",), "DOCX 解析"),
+    ("markdown-it-py", ("markdown_it",), "Markdown 解析"),
     ("sentence-transformers", ("sentence_transformers",), "向量编码"),
     ("torch", ("torch",), "PyTorch 后端"),
     ("faiss-cpu", ("faiss",), "向量检索"),
@@ -108,26 +109,51 @@ def main() -> int:
         critical = True
         print("       安装：.\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt")
 
-    raw_dir = ROOT / "data" / "raw"
+    raw_dir = Path(
+        os.environ.get("RAG_LIBRARY_DIR", str(ROOT / "data" / "library"))
+    )
+    if not raw_dir.is_absolute():
+        raw_dir = ROOT / raw_dir
     docs = []
     if raw_dir.is_dir():
         docs = sorted(
             p for p in raw_dir.rglob("*")
-            if p.is_file() and p.suffix.lower() in DOC_SUFFIXES and not p.name.startswith(".")
+            if p.is_file()
+            and p.suffix.lower() in DOC_SUFFIXES
+            and not p.name.startswith(".")
+            and not p.name.startswith("~$")
         )
     if docs:
-        print(f"[OK] data/raw/ 中有 {len(docs)} 份资料：")
+        print(
+            f"[OK] data/library/ 中有 {len(docs)} 份支持格式的资料"
+            "（PDF/PPTX/DOCX/Markdown）："
+        )
         for path in docs[:8]:
             print(f"       - {path.name}")
     else:
         critical = True
-        print("[MISSING] data/raw/ 中还没有可用资料（.pdf / .pptx / .md / .txt）")
+        print(
+            "[MISSING] data/library/ 中还没有可用资料"
+            "（支持 PDF/PPTX/DOCX/Markdown）"
+        )
 
-    for relative in ("data/processed", "data/index", "eval", "reports/figures"):
+    for relative in ("data/library", "eval"):
         target = ROOT / relative
         print(f"[{'OK' if target.is_dir() else 'MISSING'}] 目录 {relative}/")
         if not target.is_dir():
             critical = True
+
+    for relative in (
+        "data/library_state",
+        "data/processed",
+        "data/index",
+        "reports/figures",
+    ):
+        target = ROOT / relative
+        if target.is_dir():
+            print(f"[OK] 目录 {relative}/")
+        else:
+            print(f"[INFO] 可选目录 {relative}/ 尚未生成")
 
     dotenv_values = load_dotenv_values(ROOT / ".env")
     provider = configured("LLM_PROVIDER", dotenv_values, "ollama").lower()

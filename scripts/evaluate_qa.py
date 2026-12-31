@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from rag.bm25 import BM25Retriever
 from rag.generate import AnswerGenerator
+from rag.hybrid import HybridRerankRetriever
 from rag.retrieval import VectorRetriever
 
 EVAL_DIR = ROOT / "eval"
@@ -28,12 +29,15 @@ def main():
     parser = argparse.ArgumentParser(description="批量问答评测")
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument(
-        "--method", choices=("bm25", "vector"), default="bm25"
+        "--method", choices=("bm25", "vector", "hybrid"), default="bm25"
     )
     parser.add_argument(
         "--strategy", choices=("heading", "fixed"), default="heading"
     )
     args = parser.parse_args()
+
+    if args.method == "hybrid" and args.strategy != "heading":
+        parser.error("--method hybrid 目前只支持 --strategy heading")
 
     questions = load_jsonl(EVAL_DIR / "questions.jsonl")
     unanswerable = load_jsonl(EVAL_DIR / "unanswerable.jsonl")
@@ -44,7 +48,9 @@ def main():
         )
     gold = json.loads(GOLD_PATH.read_text(encoding="utf-8"))[args.strategy]
 
-    if args.method == "bm25":
+    if args.method == "hybrid":
+        retriever = HybridRerankRetriever("heading")
+    elif args.method == "bm25":
         retriever = BM25Retriever(args.strategy)
     else:
         retriever = VectorRetriever(args.strategy)
@@ -93,6 +99,10 @@ def main():
                         "pages": context["pages"],
                         "slide_titles": context["slide_titles"],
                         "text": context["text"],
+                        "rerank_score": context.get("rerank_score"),
+                        "rrf_score": context.get("rrf_score"),
+                        "recall_sources": context.get("recall_sources"),
+                        "recall_ranks": context.get("recall_ranks"),
                     }
                     for rank, context in enumerate(contexts, start=1)
                 ],

@@ -17,6 +17,11 @@ pip-*/
 data/raw/*
 !data/raw/.gitkeep
 
+# 资料库唯一原始文件目录及其派生状态（本地保留，不进 Git）。
+data/library/*
+!data/library/.gitkeep
+data/library_state/
+
 # 以下中间产物都可以由脚本重建，默认不提交。
 data/processed/*
 !data/processed/.gitkeep
@@ -29,8 +34,12 @@ eval/results/*
 !eval/results/retrieval_metrics.csv
 !eval/results/retrieval_summary.json
 !eval/results/retrieval_details.jsonl
+!eval/results/hybrid_retrieval_metrics.csv
+!eval/results/hybrid_retrieval_summary.json
+!eval/results/hybrid_retrieval_details.jsonl
 !eval/results/gold_chunks.json
 !eval/results/qa_bm25_heading_top*_summary.json
+!eval/results/qa_hybrid_heading_top*_summary.json
 
 # 早期探索的原始终端输出，已被正式评测结果取代。
 docs/search_test.txt
