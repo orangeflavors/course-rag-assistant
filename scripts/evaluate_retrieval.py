@@ -13,12 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from rag.bm25 import BM25Retriever
+from rag.paths import active_manifest_path
 from rag.retrieval import VectorRetriever
 
 EVAL_DIR = ROOT / "eval"
 RESULT_DIR = EVAL_DIR / "results"
 PAGES_PATH = ROOT / "data" / "processed" / "slides_pages.jsonl"
-MANIFEST_PATH = ROOT / "data" / "index" / "embedding_manifest.json"
 
 K_VALUES = (1, 3, 5, 10)
 
@@ -28,12 +28,36 @@ def load_jsonl(path: Path):
         return [json.loads(line) for line in handle if line.strip()]
 
 
+def load_validation_pages():
+    """评测校验所需页面记录：优先旧版文件，缺失时读资料库 artifacts。"""
+    if PAGES_PATH.is_file():
+        return load_jsonl(PAGES_PATH)
+
+    from rag.library import load_registry
+    from rag.paths import state_dir
+
+    registry = load_registry()
+    pages = []
+    for record in registry.get("documents", {}).values():
+        if record.get("status") != "indexed" or not record.get("artifacts"):
+            continue
+        artifact = state_dir() / record["artifacts"] / "pages.jsonl"
+        if artifact.is_file():
+            pages.extend(load_jsonl(artifact))
+    if not pages:
+        raise FileNotFoundError(
+            "找不到页面记录：请先运行 scripts/sync_library.py sync，"
+            "或恢复旧版 data/processed/slides_pages.jsonl"
+        )
+    return pages
+
+
 def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
 def validate_eval_set():
-    pages = load_jsonl(PAGES_PATH)
+    pages = load_validation_pages()
     pages_by_key = {(p["doc_id"], p["page"]): p for p in pages}
     questions = load_jsonl(EVAL_DIR / "questions.jsonl")
     unanswerable = load_jsonl(EVAL_DIR / "unanswerable.jsonl")
@@ -91,7 +115,7 @@ def validate_eval_set():
 
 
 def load_chunks(strategy: str):
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    manifest = json.loads(active_manifest_path().read_text(encoding="utf-8"))
     meta = manifest["collections"][strategy]
     chunks = load_jsonl(ROOT / meta["chunks_file"])
     if len(chunks) != meta["count"]:

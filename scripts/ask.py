@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from rag.bm25 import BM25Retriever
+from rag.citations import location_for, title_for
 from rag.generate import AnswerGenerator
 from rag.hybrid import (
     DEFAULT_RECALL_K,
@@ -73,21 +74,11 @@ def main():
         print("\n引用来源：")
         for index in result["cited_ids"]:
             context = contexts[index - 1]
-            title = (
-                context["slide_titles"][0]
-                if context.get("slide_titles")
-                else ""
-            )
-            pages = context.get("pages", [])
-            page_label = (
-                str(pages[0])
-                if len(pages) == 1
-                else f"{min(pages)}-{max(pages)}"
-            )
+            title = title_for(context, include_multiplicity=False)
             snippet = re.sub(r"\s+", " ", context["text"])[:180]
             print(
                 f"[{index}] {Path(context['source']).name}，"
-                f"第 {page_label} 页；{title}"
+                f"{location_for(context, page_dash='-')}；{title}"
             )
             print(f"    {snippet}")
     else:

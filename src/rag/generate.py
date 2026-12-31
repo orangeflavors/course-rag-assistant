@@ -8,6 +8,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
+from rag.citations import format_page_span, location_for, title_for
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 REFUSAL = "文档中没有足够信息。"
 CITATION_RE = re.compile(r"[\[【](\d+)[\]】]")
@@ -26,12 +28,7 @@ SYSTEM_PROMPT = f"""你是一个只依据给定课程资料回答问题的助手
 
 
 def format_pages(item: dict) -> str:
-    pages = item.get("pages") or []
-    if len(pages) == 1:
-        return str(pages[0])
-    if pages:
-        return f"{min(pages)}-{max(pages)}"
-    return f"{item.get('page_start')}-{item.get('page_end')}"
+    return format_page_span(item, dash="-")
 
 
 class AnswerGenerator:
@@ -96,25 +93,25 @@ class AnswerGenerator:
                 每个文档块通常包含以下字段：
                 - source: 原始文件路径。
                 - slide_titles: 幻灯片标题列表，可选。
+                - title_path: 完整标题路径（PPTX/DOCX/Markdown），可选。
+                - location_label / location_kind: 幻灯片或章节位置，可选。
                 - lesson_title: 课程或章节标题，可选。
                 - text: 文档块的正文内容。
 
         Returns:
             str: 格式化后的上下文字符串。
-                每个文档块包含编号、文件名称、物理页码、
-                标题和正文内容，不同文档块之间使用空行分隔。
+                每个文档块包含编号、文件名称、页/章节位置、标题和正文内容；
+                旧 PDF 仍使用“物理页”字段，新格式使用“位置”字段。
         """
 
         blocks = []
         for index, item in enumerate(contexts, start=1):
             source_name = Path(item.get("source", "")).name
-            title = (
-                item["slide_titles"][0]
-                if item.get("slide_titles")
-                else item.get("lesson_title", "")
-            )
+            # 旧 prompt 只使用首个 slide_title，不追加“共 N 节”。
+            title = title_for(item, include_multiplicity=False)
             blocks.append(
-                f"[{index}] 文件：{source_name}；物理页：{format_pages(item)}；"
+                f"[{index}] 文件：{source_name}；"
+                f"{location_for(item, prompt=True)}；"
                 f"标题：{title}\n{item['text']}"
             )
         return "\n\n".join(blocks)

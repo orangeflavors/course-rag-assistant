@@ -14,8 +14,7 @@ import faiss
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-INDEX_DIR = PROJECT_ROOT / "data" / "index"
-MANIFEST_PATH = INDEX_DIR / "embedding_manifest.json"
+from rag.paths import active_manifest_path
 
 
 class VectorRetriever:
@@ -54,7 +53,12 @@ class VectorRetriever:
             ValueError: 当 FAISS 索引的向量维度与嵌入模型的输出维度不一致时抛出
         """
 
-        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        manifest_path = active_manifest_path()
+        if not manifest_path.is_file():
+            raise FileNotFoundError(
+                f"找不到检索索引 manifest：{manifest_path}"
+            )
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if collection not in manifest["collections"]:
             raise ValueError(f"未知 collection：{collection}")
 
@@ -110,6 +114,8 @@ class VectorRetriever:
         if k <= 0:
             raise ValueError("k 必须大于 0")
         k = min(k, self.index.ntotal)
+        if k == 0:
+            return []
 
         # 只有查询加 BGE 的检索指令；文档块在 build_index 时没有加
         query_vector = self.model.encode(

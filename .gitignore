@@ -17,6 +17,11 @@ pip-*/
 data/raw/*
 !data/raw/.gitkeep
 
+# 资料库唯一原始文件目录及其派生状态（本地保留，不进 Git）。
+data/library/*
+!data/library/.gitkeep
+data/library_state/
+
 # 以下中间产物都可以由脚本重建，默认不提交。
 data/processed/*
 !data/processed/.gitkeep
